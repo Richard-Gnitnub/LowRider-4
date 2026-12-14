@@ -1,0 +1,171 @@
+schema_version = 1
+revision = "R01"
+source = "requirements/R01-master-brief.md"
+
+[[section]]
+id = "R01-01"
+title = "Mission"
+bootstrap_coverage = "implemented"
+paths = ["README.md"]
+acceptance = "Wood-sheet CNC engineering purpose and scope."
+
+[[section]]
+id = "R01-02"
+title = "Repository and development environment"
+bootstrap_coverage = "implemented"
+paths = ["pyproject.toml", "uv.lock", "scripts/setup.sh", ".run", ".github/workflows", "docs/development.md"]
+acceptance = "Verify the locked CPython environment, PyCharm and recovery workflow."
+
+[[section]]
+id = "R01-03"
+title = "Existing repository review"
+bootstrap_coverage = "implemented"
+paths = ["engineering/reuse-matrix.md"]
+acceptance = "Assess all six sibling repositories at identified revisions before adopting their practices."
+
+[[section]]
+id = "R01-04"
+title = "Engineering principles"
+bootstrap_coverage = "partial"
+paths = ["AGENTS.md", "requirements", "cam"]
+acceptance = "Enforce preservation and traceability digitally. Retain owner acceptance and physical evidence at later gates."
+
+[[section]]
+id = "R01-05"
+title = "Establish the machine baseline"
+bootstrap_coverage = "partial"
+paths = ["baselines/r01.toml", "machine"]
+acceptance = "Verify actual installed configuration against as-built evidence and measurements."
+
+[[section]]
+id = "R01-06"
+title = "Repository architecture"
+bootstrap_coverage = "implemented"
+paths = ["README.md", "AGENTS.md", ".gitignore"]
+acceptance = "Use working subsystem directories and keep generated reports out of Git."
+
+[[section]]
+id = "R01-07"
+title = "Skills architecture"
+bootstrap_coverage = "implemented"
+paths = [".agents/skills", "AGENTS.md", "engineering/reuse-matrix.md"]
+acceptance = "Use routed specialist workflows and existing host capabilities."
+
+[[section]]
+id = "R01-08"
+title = "Upstream research and community integration"
+bootstrap_coverage = "partial"
+paths = ["references"]
+acceptance = "Recover source discussions and document candidates. Verify permissions and compatibility before use."
+
+[[section]]
+id = "R01-09"
+title = "Mechanical engineering and modifications"
+bootstrap_coverage = "partial"
+paths = ["machine", "modifications"]
+acceptance = "Record interfaces and native CAD with fit, print and physical evidence when revisions are developed."
+
+[[section]]
+id = "R01-10"
+title = "Folding torsion-box table"
+bootstrap_coverage = "partial"
+paths = ["table"]
+acceptance = "Recover native sources. Reconcile approved revisions and verify stability, geometry and rail alignment before release."
+
+[[section]]
+id = "R01-11"
+title = "Controller and FluidNC configuration"
+bootstrap_coverage = "partial"
+paths = ["machine/controller.md"]
+acceptance = "Capture sanitised as-built configuration. Use board- and firmware-specific offline checks after identifying installed revision."
+
+[[section]]
+id = "R01-12"
+title = "Machine calibration and commissioning"
+bootstrap_coverage = "partial"
+paths = ["commissioning"]
+acceptance = "Set criteria and record supervised tests. Establish repeatability and cutting accuracy separately."
+
+[[section]]
+id = "R01-13"
+title = "Tool library and materials"
+bootstrap_coverage = "partial"
+paths = ["tooling", "materials"]
+acceptance = "Capture inventory and provenance. Qualify parameters using reviewed physical trials."
+
+[[section]]
+id = "R01-14"
+title = "FreeCAD CAM integration"
+bootstrap_coverage = "partial"
+paths = ["cam"]
+acceptance = "Qualify native operations, FluidNC post and fixture-hole job boundary using saved operations and postprocessed code."
+
+[[section]]
+id = "R01-15"
+title = "CAM simulation and G-code verification"
+bootstrap_coverage = "partial"
+paths = ["cam"]
+acceptance = "Verify interpreted motion and independent stock removal, with explicit fixture and simulator limitations."
+
+[[section]]
+id = "R01-16"
+title = "Engineering regression testing"
+bootstrap_coverage = "partial"
+paths = ["src/lowrider4", "tests", "requirements"]
+acceptance = "Expand the bootstrap regression to native and manufacturing artefacts as real evidence becomes available."
+
+[[section]]
+id = "R01-17"
+title = "Deliberate negative testing"
+bootstrap_coverage = "partial"
+paths = ["tests", "requirements/verification.md"]
+acceptance = "Prove targeted failure reasons on disposable copies. Add engineering mutations once authoritative inputs and suitable verifiers exist."
+
+[[section]]
+id = "R01-18"
+title = "Regression execution and evidence"
+bootstrap_coverage = "partial"
+paths = ["src/lowrider4", "requirements/verification.md"]
+acceptance = "Retain exact commit, tree, source hashes and individual outcomes. Keep unsupported commands off the CLI."
+
+[[section]]
+id = "R01-19"
+title = "Machine safety"
+bootstrap_coverage = "partial"
+paths = ["commissioning", "docs/operator.md"]
+acceptance = "Review hazards, physical safeguards and owner-supervised procedures before commissioning."
+
+[[section]]
+id = "R01-20"
+title = "GitHub governance"
+bootstrap_coverage = "implemented"
+paths = [".github/CODEOWNERS", ".github/workflows", "docs/development.md"]
+acceptance = "Verify actual GitHub protection and require owner acceptance for Level 3."
+
+[[section]]
+id = "R01-21"
+title = "Manufacturing capability interface"
+bootstrap_coverage = "partial"
+paths = ["manufacturing/capability.toml"]
+acceptance = "Publish versioned blocked capability now. Promote only measured and qualified limits, tooling and process."
+
+[[section]]
+id = "R01-22"
+title = "Development roadmap"
+bootstrap_coverage = "implemented"
+paths = ["PROJECT_STATE.md"]
+acceptance = "Sequence bootstrap, baseline, commissioning, trials, CAM, production and improvements using present evidence."
+
+[[section]]
+id = "R01-23"
+title = "README and operator documentation"
+bootstrap_coverage = "partial"
+paths = ["README.md", "docs/operator.md"]
+acceptance = "Report actual status and add publication-reviewed machine photographs and validated operator procedures when available."
+
+[[section]]
+id = "R01-24"
+title = "Initial delivery and acceptance"
+bootstrap_coverage = "implemented"
+paths = ["PROJECT_STATE.md", ".github/workflows", "requirements/verification.md"]
+acceptance = "Review bootstrap as a PR. Report exact evidence and open engineering gates."

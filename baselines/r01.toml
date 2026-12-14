@@ -1,0 +1,60 @@
+schema_version = 1
+revision = "R01"
+status = "BLOCKED"
+as_built_verified = false
+
+[[subsystems]]
+id = "frame-and-gantry"
+status = "BLOCKED"
+record = "V1 Engineering LowRider 4 built from a European kit with printed PLA parts, as recorded in the owner's build draft. Current assembly and permanent struts are unverified."
+evidence = ["E-R01-01", "E-R01-02", "E-R01-05"]
+needed = ["Dated assembly views and inspection", "Gantry tube and plate dimensions", "Tube-to-YZ plate clearance", "Installed strut materials, geometry and fasteners"]
+
+[[subsystems]]
+id = "motion"
+status = "BLOCKED"
+record = "Historical controller startup reports dual Y and dual Z channels. Build notes report belts fitted and a different X belt from the kit. Current motion and mechanical dimensions are unverified."
+evidence = ["E-R01-01", "E-R01-02", "E-R01-03", "E-R01-06"]
+needed = ["Rail diameters and spacing", "Actual motor IDs, pulleys, belts, lead screws and bearings", "Measured machine dimensions and usable XYZ envelope", "Belt routing, support and inspection"]
+
+[[subsystems]]
+id = "controller-and-power"
+status = "BLOCKED"
+record = "A historical startup log identifies Jackpot3 TMC2226 and FluidNC 3.9.9. Present board revision, firmware, WebUI, power supply and controller file are unverified."
+evidence = ["E-R01-02", "E-R01-03"]
+needed = ["Board and supply labels", "Current firmware and WebUI identity", "Read-only capture of active configuration and boot messages", "Wiring, isolation and restart assessment"]
+
+[[subsystems]]
+id = "endstops-and-probe"
+status = "BLOCKED"
+record = "Homing inputs are present in the historical startup log. Owner notes record probe soldering and incomplete crimping and routing. The historical macro pack is a proposal."
+evidence = ["E-R01-01", "E-R01-03", "E-R01-07"]
+needed = ["Switch locations and functional input records", "Probe wiring, plate thickness, mount and functional record", "Current homing and travel configuration"]
+
+[[subsystems]]
+id = "router-and-tooling"
+status = "BLOCKED"
+record = "Owner reported a DeWalt router. D26200 and a 3.175 mm single-flute upcut were discussed. Exact variant, collet and cutter inventory are unverified."
+evidence = ["E-R01-03", "E-R01-08"]
+needed = ["Router nameplate and mount", "Actual collet identity and fit", "Cutter labels and manufacturer limits", "Cut trials and inspected results"]
+
+[[subsystems]]
+id = "table-and-workholding"
+status = "BLOCKED"
+record = "There are several historical table models and a separate R04 cut pack. The owner reported a 24 mm OSB top. Installed support, rail geometry, spoilboard and workholding are unverified."
+evidence = ["E-R01-04", "E-R01-05"]
+needed = ["Installed table identification and dimensions", "Support and flatness inspection", "Spoilboard and workholding map", "Confirmed relationship to table CAD"]
+
+[[subsystems]]
+id = "dust-and-cable-management"
+status = "BLOCKED"
+record = "The owner discussed the standard dust shoe and a hose still to be attached. Current extraction, hose routing and strain relief are unverified."
+evidence = ["E-R01-02", "E-R01-03"]
+needed = ["Installed parts and dust capture evidence", "Full-travel cable and hose inspection", "Guarding and emergency-stop assessment"]
+
+[[subsystems]]
+id = "print-manufacture"
+status = "BLOCKED"
+record = "Historical build notes identify PLA parts. Bambu Lab X1C is the intended printer. Installed part revisions and the original builds have not been correlated."
+evidence = ["E-R01-02", "E-R01-03"]
+needed = ["Printer and material records", "Part revisions and as-sliced build items", "Physical fit and inspection where a change is required"]
