@@ -2,16 +2,22 @@
 
 Engineering, commissioning and manufacturing records for a V1 Engineering LowRider 4 woodworking CNC router. Intended work includes model railway baseboards, furniture and workshop projects in sheet materials.
 
-**Active scope: R01.** The repository bootstrap and as-built evidence capture are in progress. Manufacturing capability remains **blocked**. R02 is exploratory and awaits owner design decisions.
+**R01 is the active as-built draft.** Manufacturing capability remains blocked pending inspection and commissioning. R02 is in development.
 
-| Subsystem | Current evidence and next check |
-| --- | --- |
-| Gantry and motion | Build notes and historical dual Y / dual Z channels. Confirm installed struts, drive hardware, rail dimensions and usable XYZ travel. |
-| Controller | Historical startup identifies Jackpot 3 with TMC2226 drivers and FluidNC 3.9.9. Confirm the current board, firmware, WebUI and configuration. |
-| Router and tooling | Owner reported a DeWalt router. Verify the exact variant, collet and cutter against labels. No tooling or cutting parameters have been qualified. |
-| Table and workholding | Historical native table designs and a separate R04 cut pack are recorded. Confirm the installed support, rail geometry, spoilboard and workholding. |
-| Probing, extraction and safety | Historical work on the probe and dust hose. Confirm installed equipment, physical safeguards and inspection evidence. |
-| Calibration and commissioning | No current accepted calibration or machining trial. See the commissioning record for gates and required measurements. |
+![Exploded render of the R04 torsion-box table core reconstructed from the recovered cut profiles](table/r04-table-core.png)
+
+*R04 table design reconstructed from the recovered MDF cut profiles. The installed table awaits inspection.*
+
+## What's done and what's open
+
+| Area | Done | Still open |
+| --- | --- | --- |
+| R01 baseline | Draft inventory, recovered source register and capture checklist. | Dated photos, field measurements and owner acceptance. |
+| Table and workholding | Recovered FreeCAD models and R04 cut pack. Recorded the 12 MDF parts, four fit samples and [digital fit and measurement check](table/r04-fit-check.md). | Same-stock sample fit, plus confirmation of the installed table, corner cleats, supports, spoilboard and workholding. |
+| Gantry and motion | Recovered build notes, strut drawing and historical dual Y and dual Z channel records. | Fitted struts, drive and rail measurements, clearances and usable XYZ travel. |
+| Controller | Historical startup logs identify Jackpot 3 TMC2226 and FluidNC 3.9.9. | Current board, driver and power supply labels, firmware and WebUI versions, active configuration and channel map. |
+| Router, probe and extraction | Owner reported a DeWalt router. Recovered probe wiring and hose build notes. | Router and collet labels, touch-plate thickness, extraction route and physical safeguards. |
+| Commissioning and manufacturing | Inspection and commissioning stages are documented. | Supervised motion, calibration, physical fit and reference cuts. Manufacturing qualification remains blocked. |
 
 ## Engineering records
 
