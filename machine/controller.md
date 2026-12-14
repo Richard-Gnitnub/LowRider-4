@@ -1,6 +1,6 @@
 # R01 controller configuration
 
-**BLOCKED** for controller change and motion validation. The recovered owner startup logs report Jackpot3 TMC2226 running FluidNC 3.9.9. One snapshot reported passing driver diagnostics on X, Y, Y2, Z and Z2. Another during troubleshooting reported those drivers undetected. The saved controller ranges differ from historical machining planning dimensions. These are historical observations. Capture the active configuration and measure the machine before deriving usable limits.
+**BLOCKED** for controller change and motion validation. Startup logs supplied by the owner on 9 October 2026 report Jackpot3 TMC2226, FluidNC 3.9.9 and the `config.yaml` file on LittleFS. One snapshot reported passing driver diagnostics on X, Y, Y2, Z and Z2. A later troubleshooting snapshot reported those drivers undetected. The saved controller ranges differ from historical machining planning dimensions. The [R01 checklist](../baselines/as-built-checklist.md#controller-details) requests the read-only evidence needed to identify the current controller. Measure the machine before deriving usable limits.
 
 ## Capture and retain
 

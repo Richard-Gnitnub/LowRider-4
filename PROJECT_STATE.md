@@ -2,8 +2,8 @@
 
 | Record | Status |
 | --- | --- |
-| Repository bootstrap | R01 review candidate. See the pull request and regression report for exact revision and results. |
-| As-built machine | BLOCKED. Historical evidence is recorded. Present installed configuration and usable travel need confirmation. |
+| Repository bootstrap | Merged. The default branch carries the offline regression workflow and R01 records. |
+| As-built machine | Draft opened 14 December 2026 from recovered evidence. Acceptance is BLOCKED pending the [R01 capture checklist](baselines/as-built-checklist.md) and owner review. |
 | Physical commissioning | NOT RUN under this repository's programme. |
 | Manufacturing release | BLOCKED. Qualification and owner acceptance are outstanding. |
 | R02 | Exploratory development. Design choices and intent await owner decision. |
@@ -20,4 +20,4 @@
 | 5 | Production readiness | Owner acceptance of representative jobs, measured capability and versioned interface for consumers such as Maryport Baseboards. |
 | 6 | Improvements | Maintenance records and evidence-led proposals. Any folding mechanism, extraction, cable changes or R02 design go through engineering and owner review before adoption. |
 
-See [R01 inventory](baselines/README.md) for evidence gaps and [qualification gates](commissioning/README.md) for records. Historical local source originals are retained separately from public engineering records. R01 machine photographs may be added after identification and publication review.
+See the [R01 inventory](baselines/README.md) for recovered observations and the [qualification gates](commissioning/README.md) for powered checks. Record and review originals in private evidence storage. Any public files need a separate publication review.
