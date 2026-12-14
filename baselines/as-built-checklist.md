@@ -2,6 +2,8 @@
 
 Capture opened 14 December 2026. Baseline acceptance is **BLOCKED** pending dated observations and owner review. See the [inventory and historical evidence](README.md) for what has already been recovered.
 
+Use the paper form to record measurements, photo references and controller details by hand. [Printable R01 workshop sheet (A4 PDF)](r01-as-built-workshop-sheet.pdf)
+
 ## First evidence batch
 
 Start with the whole-machine and under-table photos, router and controller labels, and table dimensions. These establish what exists today and which historical drawing, if any, describes it. Send the controller archive through private storage separately. Note anything missing, inaccessible or changed since the photo date.

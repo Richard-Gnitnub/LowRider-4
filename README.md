@@ -21,6 +21,7 @@ Engineering, commissioning and manufacturing records for a V1 Engineering LowRid
 
 ## Engineering records
 
+- [Printable R01 workshop sheet (A4 PDF)](baselines/r01-as-built-workshop-sheet.pdf)
 - [R01 inventory](baselines/README.md), [as-built checklist](baselines/as-built-checklist.md) and [machine-readable baseline](baselines/r01.toml)
 - [Controller evidence](machine/controller.md), [hazard register](machine/hazards.md) and [table recovery](table/README.md)
 - [Commissioning](commissioning/README.md), [operator procedure status](docs/operator.md), [tooling](tooling/README.md) and [materials](materials/README.md)
