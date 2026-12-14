@@ -2,6 +2,14 @@
 
 The table has its own source history and qualification. The recovered V1 and R04 labels belong to table files and cut drawings. Their relationship to the machine's R01 inventory requires current inspection.
 
+## Development cut list
+
+The [interlocking table and 4040 leg study](development/interlocking-4040/README.md) adds upper and lower plywood perimeter braces. Each brace has eight fingers along each long rail and five along each end rail. The end rails now span 1,040 mm including their corner fingers. All eight webs have rebates for the braces.
+
+[View the 14-part cut list](development/interlocking-4040/README.md#development-cut-list) · [Download CSV](development/interlocking-4040/cut-list.csv) · [Open FreeCAD assembly](development/interlocking-4040/interlocking-4040.FCStd)
+
+The historical R04 order below remains the record of the original profiles. Its rail drawings, web drawings, samples and nest do not cover these new joints.
+
 ## Recovered source set
 
 | Asset | Evidence inspected | SHA-256 |

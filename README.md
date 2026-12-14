@@ -14,10 +14,23 @@ Engineering, commissioning and manufacturing records for a V1 Engineering LowRid
 | --- | --- | --- |
 | R01 baseline | Draft inventory, recovered source register and capture checklist. | Dated photos, field measurements and owner acceptance. |
 | Table and workholding | Recovered FreeCAD models and R04 cut pack. Recorded the 12 MDF parts, four fit samples and [digital fit and measurement check](table/r04-fit-check.md). | Same-stock sample fit, plus confirmation of the installed table, corner cleats, supports, spoilboard and workholding. |
+| Table development | Modelled the interlocking corners, 4040 collars and two perimeter braces. Checked all 52 brace fingers against the rail sockets. | Confirm sheet thickness, joint fit, leg hardware, stiffness and load capacity. |
 | Gantry and motion | Recovered build notes, strut drawing and historical dual Y and dual Z channel records. | Fitted struts, drive and rail measurements, clearances and usable XYZ travel. |
 | Controller | Historical startup logs identify Jackpot 3 TMC2226 and FluidNC 3.9.9. | Current board, driver and power supply labels, firmware and WebUI versions, active configuration and channel map. |
 | Router, probe and extraction | Owner reported a DeWalt router. Recovered probe wiring and hose build notes. | Router and collet labels, touch-plate thickness, extraction route and physical safeguards. |
 | Commissioning and manufacturing | Inspection and commissioning stages are documented. | Supervised motion, calibration, physical fit and reference cuts. Manufacturing qualification remains blocked. |
+
+## Interlocking table and 4040 legs
+
+The proposed frame keeps the 1,040 × 1,863 × 90 mm core. Both braces lock into the two long rails and two end rails. The cut list covers 12 MDF parts and two one-piece plywood braces.
+
+[FreeCAD assembly](table/development/interlocking-4040/interlocking-4040.FCStd) · [Cut list CSV](table/development/interlocking-4040/cut-list.csv) · [Joint dimensions and fit checks](table/development/interlocking-4040/README.md)
+
+![Exploded finger joint and screw path at the rail corner, alongside the two-wing collar around a nominal 4040 leg](table/development/interlocking-4040/interlocking-4040-corner-study.png)
+
+*The corner detail shows the original collar trial with the braces omitted. In the revised assembly the collar sits on the lower brace, 8 mm above the rail bottom.*
+
+![Exploded upper and lower perimeter braces with enlarged views of the side-rail finger joint and the assembled corner](table/development/interlocking-4040/brace-assembly.png)
 
 ## Engineering records
 
