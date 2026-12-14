@@ -15,7 +15,7 @@ Engineering, commissioning and manufacturing records for a V1 Engineering LowRid
 
 ## Engineering records
 
-- [R01 inventory](baselines/README.md) and [machine-readable baseline](baselines/r01.toml)
+- [R01 inventory](baselines/README.md), [as-built checklist](baselines/as-built-checklist.md) and [machine-readable baseline](baselines/r01.toml)
 - [Controller evidence](machine/controller.md), [hazard register](machine/hazards.md) and [table recovery](table/README.md)
 - [Commissioning](commissioning/README.md), [operator procedure status](docs/operator.md), [tooling](tooling/README.md) and [materials](materials/README.md)
 - [CAM verification](cam/README.md) and [manufacturing capability](manufacturing/capability.toml)
@@ -35,4 +35,4 @@ scripts/setup.sh
 
 Regression writes `reports/bootstrap.json`. The release check exits nonzero while machine qualification is blocked. See the [development and recovery guide](docs/development.md) for PyCharm and backup procedures.
 
-Next engineering task is a dated R01 as-built record covering the gantry, installed router, rails, workholding, board and firmware. Compare that evidence with the inventory before planning supervised commissioning.
+The R01 as-built draft starts from recovered records. Use the checklist to capture the current assembly, controller and table before planning supervised commissioning.

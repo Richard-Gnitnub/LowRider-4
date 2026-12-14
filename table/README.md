@@ -16,7 +16,21 @@ On the bootstrap workstation, the five originals have byte-identical private cop
 
 The three FreeCAD models passed a read-only native reopen and recompute in FreeCAD 1.1.4 build 45039 with OCCT 7.8.1. The native results were four, three and one valid single-solid bodies respectively, in the order above. The R04 ZIP passed archive integrity. These checks establish readability and basic solid validity. The native runtime log is in `.local/evidence/table/native-reopen.log` on the bootstrap workstation.
 
-The R04 cut order specifies two 1,863 × 90 mm side rails, two 1,004 × 90 mm end rails, two 1,862 × 90 mm Y webs and six 1,039 × 90 mm X webs. It specifies separate joint samples. The owner discussion records a 24 mm OSB top, a glued and screwed core and temporary removable L-girder legs as design history. Confirm which components, stock and supports are actually present before using these values. The 1,042 mm V1 CAD value and approximate 1,040 mm board dimension in the brief refer to different evidence and should not be reconciled by rounding.
+## Historical R04 cut list
+
+From page 1 of `LowRider_V4_R04_Cut_Order.pdf` in the recovered ZIP. The order specified 18 mm MDF with 12 production parts and four fit samples. The dimensions are finished extents of the individual design parts.
+
+| File | Part | Finished extent (mm) | Quantity |
+| --- | --- | --- | ---: |
+| R04-01 | Long side rail | 1,863 × 90 | 2 |
+| R04-02 | Short end rail | 1,004 × 90 | 2 |
+| R04-03 | Y web | 1,862 × 90 | 2 |
+| R04-04 | X web | 1,039 × 90 | 6 |
+| R04-05 | Half-lap sample | 100 × 90 | 2 |
+| R04-06 | Tab sample | 117.5 × 90 | 1 |
+| R04-07 | Socket sample | 100 × 90 | 1 |
+
+The archive has seven individual SVG/DXF profiles and two alternate rail DXFs for home drilling. The PDF's 2,132 × 858 mm compact nest is a quote-stage value. The owner reported using 24 mm OSB for the top and discussed a glued and screwed core and temporary L-girder legs. The reviewed order records show design preparation. Supplier fulfilment and the relationship to the installed table remain open. The 1,042 mm V1 CAD offset and approximate 1,040 mm board dimension in the brief have different sources.
 
 ## Review and physical assessment
 

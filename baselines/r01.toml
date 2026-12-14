@@ -1,13 +1,14 @@
 schema_version = 1
 revision = "R01"
+opened = 2026-12-14
 status = "BLOCKED"
 as_built_verified = false
 
 [[subsystems]]
 id = "frame-and-gantry"
 status = "BLOCKED"
-record = "V1 Engineering LowRider 4 built from a European kit with printed PLA parts, as recorded in the owner's build draft. Current assembly and permanent struts are unverified."
-evidence = ["E-R01-01", "E-R01-02", "E-R01-05"]
+record = "The owner build draft identifies the European LowRider 4 kit and PLA parts. The notebook records rail support drilling and clamp fitting. The December strut drawing documents design work. Current assembly and permanent struts are unverified."
+evidence = ["E-R01-01", "E-R01-02", "E-R01-09"]
 needed = ["Dated assembly views and inspection", "Gantry tube and plate dimensions", "Tube-to-YZ plate clearance", "Installed strut materials, geometry and fasteners"]
 
 [[subsystems]]
@@ -20,7 +21,7 @@ needed = ["Rail diameters and spacing", "Actual motor IDs, pulleys, belts, lead 
 [[subsystems]]
 id = "controller-and-power"
 status = "BLOCKED"
-record = "A historical startup log identifies Jackpot3 TMC2226 and FluidNC 3.9.9. Present board revision, firmware, WebUI, power supply and controller file are unverified."
+record = "Startup output on 9 October 2026 identifies Jackpot3 TMC2226, FluidNC 3.9.9, LittleFS and config.yaml. The two snapshots differ on driver detection. Present board revision, firmware, WebUI, power supply and active configuration are unverified."
 evidence = ["E-R01-02", "E-R01-03"]
 needed = ["Board and supply labels", "Current firmware and WebUI identity", "Read-only capture of active configuration and boot messages", "Wiring, isolation and restart assessment"]
 
@@ -41,7 +42,7 @@ needed = ["Router nameplate and mount", "Actual collet identity and fit", "Cutte
 [[subsystems]]
 id = "table-and-workholding"
 status = "BLOCKED"
-record = "There are several historical table models and a separate R04 cut pack. The owner reported a 24 mm OSB top. Installed support, rail geometry, spoilboard and workholding are unverified."
+record = "There are several historical table models and a separate R04 cut pack. On 4 December 2026 the owner reported having used 24 mm OSB for the top. Installed support, rail geometry, spoilboard and workholding are unverified."
 evidence = ["E-R01-04", "E-R01-05"]
 needed = ["Installed table identification and dimensions", "Support and flatness inspection", "Spoilboard and workholding map", "Confirmed relationship to table CAD"]
 
@@ -55,6 +56,6 @@ needed = ["Installed parts and dust capture evidence", "Full-travel cable and ho
 [[subsystems]]
 id = "print-manufacture"
 status = "BLOCKED"
-record = "Historical build notes identify PLA parts. Bambu Lab X1C is the intended printer. Installed part revisions and the original builds have not been correlated."
-evidence = ["E-R01-02", "E-R01-03"]
+record = "Historical build notes identify PLA parts. Saved Bambu Studio projects cover a 30 mm pipe remix and Jackpot3 enclosure preparation. Installed part revisions, measured tube sizes and original builds have not been correlated."
+evidence = ["E-R01-02", "E-R01-10"]
 needed = ["Printer and material records", "Part revisions and as-sliced build items", "Physical fit and inspection where a change is required"]
