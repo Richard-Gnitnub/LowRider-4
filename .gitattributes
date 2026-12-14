@@ -1,0 +1,9 @@
+* text=auto eol=lf
+requirements/R01-master-brief.md -text
+*.FCStd binary
+*.FCMacro text eol=lf
+*.3mf binary
+*.stl -text
+*.png binary
+*.jpg binary
+*.pdf binary

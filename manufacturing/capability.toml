@@ -1,0 +1,17 @@
+schema_version = 1
+machine_revision = "R01"
+units = "mm"
+status = "BLOCKED"
+release_authorised = false
+calibration_status = "NOT RUN"
+qualified_materials = []
+qualified_cutters = []
+qualified_parameters = []
+qualified_operations = []
+workholding_constraints = []
+evidence = []
+blockers = [
+  "R01 as-built identity and envelope await current evidence.",
+  "Safety, calibration and machining trials await owner-supervised verification.",
+  "Controller compatibility, CAM postprocessing and independent simulation are unqualified.",
+]
