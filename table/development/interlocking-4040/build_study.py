@@ -1,19 +1,17 @@
 """Build and verify a development table in the FreeCAD host Python."""
 
 import argparse
-import hashlib
 import itertools
 import json
 import math
 import re
-import zipfile
 from pathlib import Path
-from xml.etree import ElementTree
 
 import FreeCAD as App
 import Part
+from checks import verify_cut_list, verify_fingers
 from collar import WING_HEIGHTS, WING_STATION, make_collar
-from perimeter import rail_face
+from perimeter import PLY, brace_face, rail_face, web_face
 
 V = App.Vector
 WIDTH = 1040.0
@@ -29,67 +27,13 @@ EDGE_PILOT = (2.0, 14.0)  # Diameter and depth to the 118 degree tip.
 COLLAR_PILOT = (2.0, 9.0)
 SIDE = App.Rotation(V(0, 1, 0), V(0, 0, 1), V(1, 0, 0), "ZXY")
 END = App.Rotation(V(1, 0, 0), V(0, 0, 1), V(0, -1, 0), "ZXY")
-R04_SHA = "c0b18db910bc49b83f252e84089ddb70ba3f18af6c817afa4ee4ae2da713fe08"
-SVG_TOKEN = re.compile(r"[MLAZ]|-?(?:\d+(?:\.\d*)?|\.\d+)")
+WING_Z = tuple(PLY + height for height in WING_HEIGHTS)
 EPS_VOLUME = 1e-5
 
 
 def require(condition, message):
     if not condition:
         raise ValueError(message)
-
-
-def web_profile(archive, file, reverse_height):
-    """Read the original web. Its arcs are horizontal semicircles."""
-    root = ElementTree.fromstring(archive.read(f"SVG/{file}"))
-    (path,) = root.findall(".//{*}path")
-    payload = path.attrib["d"]
-    require(
-        not re.sub(r"[\s,]", "", SVG_TOKEN.sub("", payload)), "Unexpected SVG syntax."
-    )
-    tokens = iter(SVG_TOKEN.findall(payload))
-    require(next(tokens) == "M", "Web profile must begin with M.")
-    start = current = (float(next(tokens)), float(next(tokens)))
-
-    def point(uv):
-        u, v = uv
-        return V(u, HEIGHT - v if reverse_height else v, 0)
-
-    edges = []
-    closed = False
-    for command in tokens:
-        if command == "L":
-            target = (float(next(tokens)), float(next(tokens)))
-            edges.append(Part.makeLine(point(current), point(target)))
-        elif command == "A":
-            rx, ry, rotation, large, sweep, x, y = (
-                float(next(tokens)) for _ in range(7)
-            )
-            require(
-                rotation == large == 0
-                and sweep in (0, 1)
-                and rx == ry > 0
-                and math.isclose(y, current[1], abs_tol=1e-7)
-                and math.isclose(abs(x - current[0]), 2 * rx, abs_tol=1e-7),
-                "Unsupported web arc. Inspect the original before rebuilding.",
-            )
-            target = (x, y)
-            signed = math.copysign(rx, x - current[0]) * (1 - 2 * sweep)
-            mid = ((current[0] + x) / 2, y + signed)
-            edges.append(Part.Arc(point(current), point(mid), point(target)).toShape())
-        elif command == "Z":
-            if current != start:
-                edges.append(Part.makeLine(point(current), point(start)))
-            closed = True
-            require(next(tokens, None) is None, "Expected one closed outer profile.")
-            break
-        else:
-            raise ValueError(f"Unsupported web path command {command}")
-        current = target
-    require(closed, "Web profile has no closing segment.")
-    face = Part.Face(Part.Wire(edges))
-    require(face.isValid(), "Imported web face is invalid.")
-    return face
 
 
 def placed(face, rotation, xyz):
@@ -139,7 +83,7 @@ def head_seat(shape, x, y, y_direction, label):
     return cut(shape, cone, label, cone.Volume - overlap.Volume)
 
 
-def make_core(archive):
+def make_core():
     side_stations = [STOCK / 2 + (LENGTH - STOCK) * i / 7 for i in range(1, 7)]
     end_stations = [347.0, 693.0]
     end_clearances = [(x, RAIL_SCREW_Z) for x in (STOCK / 2, WIDTH - STOCK / 2)]
@@ -170,7 +114,7 @@ def make_core(archive):
                 f"{name} corner receiver",
             )
         inner_x = STOCK if x_dir == -1 else WIDTH - STOCK
-        for y, z in itertools.product((anchor, LENGTH - anchor), WING_HEIGHTS):
+        for y, z in itertools.product((anchor, LENGTH - anchor), WING_Z):
             shape = drill(
                 shape,
                 (inner_x, y, z),
@@ -184,7 +128,7 @@ def make_core(archive):
         shape = placed(end_face, END, (0, inner_y if y_dir == 1 else y, 0))
         for x, _ in end_clearances:
             shape = head_seat(shape, x, y, y_dir, f"{name} corner seat")
-        for x, z in itertools.product((anchor, WIDTH - anchor), WING_HEIGHTS):
+        for x, z in itertools.product((anchor, WIDTH - anchor), WING_Z):
             shape = drill(
                 shape,
                 (x, inner_y, z),
@@ -193,26 +137,32 @@ def make_core(archive):
                 f"{name} collar receiver",
             )
         core[name] = shape
-    tab_recess = STOCK - 17.5
-    along_y = web_profile(archive, "R04_03_Y_Web.svg", reverse_height=True)
-    along_x = web_profile(archive, "R04_04_X_Web.svg", reverse_height=False)
+    along_y = web_face(
+        LENGTH, HEIGHT, STOCK, FIT_ALLOWANCE, RELIEF, side_stations, slots_up=True
+    )
+    along_x = web_face(
+        WIDTH, HEIGHT, STOCK, FIT_ALLOWANCE, RELIEF, end_stations, slots_up=False
+    )
     for index, x in enumerate(end_stations, 1):
-        core[f"YWeb{index}"] = placed(along_y, SIDE, (x - STOCK / 2, tab_recess, 0))
+        core[f"YWeb{index}"] = placed(along_y, SIDE, (x - STOCK / 2, 0, 0))
     for index, y in enumerate(side_stations, 1):
-        core[f"XWeb{index}"] = placed(along_x, END, (tab_recess, y + STOCK / 2, 0))
+        core[f"XWeb{index}"] = placed(along_x, END, (0, y + STOCK / 2, 0))
+    for name, z in (("LowerBrace", 0), ("UpperBrace", HEIGHT - PLY)):
+        face = brace_face(WIDTH, LENGTH, STOCK, RELIEF, upper=name == "UpperBrace")
+        core[name] = translated(face.extrude(V(0, 0, PLY)), V(0, 0, z))
     return core
 
 
 def make_support_fit():
     near_left = translated(
-        make_collar(height=COLLAR_HEIGHT, opening=COLLAR_OPENING), V(STOCK, STOCK, 0)
+        make_collar(height=COLLAR_HEIGHT, opening=COLLAR_OPENING), V(STOCK, STOCK, PLY)
     )
     gauge_offset = STOCK + (COLLAR_OPENING - 40.0) / 2
     gauge_overhang = 12.0
     gauge = Part.makeBox(
         40,
         40,
-        COLLAR_HEIGHT + gauge_overhang,
+        HEIGHT - PLY + gauge_overhang,
         V(gauge_offset, gauge_offset, -gauge_overhang),
     )
     collars = {}
@@ -235,10 +185,14 @@ def make_support_fit():
     return collars, gauges
 
 
+def common_volume(a, b):
+    return a.common(b).Volume if a.BoundBox.intersect(b.BoundBox) else 0
+
+
 def no_overlap(parts):
     checked = 0
     for (name_a, a), (name_b, b) in itertools.combinations(parts.items(), 2):
-        shared = a.common(b).Volume if a.BoundBox.intersect(b.BoundBox) else 0
+        shared = common_volume(a, b)
         require(
             shared <= EPS_VOLUME, f"{name_a} and {name_b} overlap by {shared:.6f} mm³."
         )
@@ -248,6 +202,7 @@ def no_overlap(parts):
 
 def verify_fastener_paths(core, collars):
     """Confirm the openings line up across the assembled components."""
+    braces = (core["UpperBrace"], core["LowerBrace"])
     paths = 0
     for x_name, inside_x, direction_x in (
         ("Left", STOCK, 1),
@@ -266,11 +221,12 @@ def verify_fastener_paths(core, collars):
                 0.45, 31, V(x, outside_y, RAIL_SCREW_Z), V(0, direction_y, 0)
             )
             require(
-                path.common(side).Volume + path.common(end).Volume <= EPS_VOLUME,
+                sum(common_volume(path, part) for part in (side, end, *braces))
+                <= EPS_VOLUME,
                 f"Direct corner screw path is obstructed at {y_name}{x_name}.",
             )
             paths += 1
-            for z in WING_HEIGHTS:
+            for z in WING_Z:
                 for point, axis, rail in (
                     (
                         V(inside_x, inside_y + direction_y * WING_STATION, z),
@@ -286,15 +242,20 @@ def verify_fastener_paths(core, collars):
                     path = Part.makeCylinder(0.45, 13, point + axis * 5, -axis)
                     access = Part.makeCylinder(4, 35, point + axis * 5, axis)
                     require(
-                        path.common(rail).Volume + path.common(collar).Volume
+                        sum(
+                            common_volume(path, part)
+                            for part in (rail, collar, *braces)
+                        )
                         <= EPS_VOLUME
-                        and access.common(collar).Volume
-                        + access.common(end).Volume
-                        + access.common(side).Volume
+                        and sum(
+                            common_volume(access, part)
+                            for part in (collar, end, side, *braces)
+                        )
                         <= EPS_VOLUME,
                         f"Collar screw or driver path is obstructed at {y_name}{x_name}, Z{z}.",
                     )
                     paths += 1
+    require(paths == 28, "Expected 4 corner and 24 collar fixing paths.")
     return paths
 
 
@@ -331,23 +292,34 @@ def verify(core, collars, gauges):
         "EndNear": V(0, -1, 0),
         "EndFar": V(0, 1, 0),
     }
+    # Check the lower ring from below and the upper ring from above.
+    brace_steps = (10.0, 6.0, 4.0, 2.0, 0.2, 0.0)
+    directions.update({"LowerBrace": V(0, 0, -1), "UpperBrace": V(0, 0, 1)})
     for name, axis in directions.items():
-        for distance in stations:
+        if name == "UpperBrace":
+            installed.update({f"Collar{k}": v for k, v in collars.items()})
+        for distance in brace_steps if name.endswith("Brace") else stations:
             moving = translated(core[name], axis * distance)
             for target, fixed in installed.items():
-                shared = (
-                    moving.common(fixed).Volume
-                    if moving.BoundBox.intersect(fixed.BoundBox)
-                    else 0
-                )
+                shared = common_volume(moving, fixed)
                 require(
                     shared <= EPS_VOLUME,
                     f"{name} interferes with {target} {distance} mm from seating.",
                 )
         installed[name] = core[name]
+    for key, gauge in gauges.items():
+        # A 0.2 mm witness above the gauge must lie entirely in a solid seat.
+        witness = translated(gauge, V(0, 0, 0.2))
+        contact = witness.common(core["UpperBrace"]).Volume
+        require(
+            abs(contact - 40 * 40 * 0.2) <= EPS_VOLUME,
+            f"Incomplete upper bearing at {key}.",
+        )
+    bad_brace = translated(core["UpperBrace"], V(0, 0.5, 0))
     bad_end = translated(core["EndNear"], V(0, 0.5, 0))
     bad_gauge = translated(gauges["NearLeft"], V(0.2, 0, 0))
     negative = {
+        "upper_finger_lateral_shift": bad_brace.common(core["SideLeft"]).Volume,
         "end_over_insertion": bad_end.common(core["SideLeft"]).Volume,
         "gauge_lateral_shift": bad_gauge.common(collars["NearLeft"]).Volume,
     }
@@ -359,7 +331,13 @@ def verify(core, collars, gauges):
         "core_envelope_mm": dimensions,
         "valid_solids": len(bodies),
         "cad_pairs_with_zero_overlap": checked,
-        "rail_insertion_positions": len(stations) * len(directions),
+        "cut_list_parts": verify_cut_list(core),
+        "brace_fingers_and_sockets": verify_fingers(
+            core, WIDTH, LENGTH, HEIGHT, STOCK, FIT_ALLOWANCE
+        ),
+        "full_gauge_seats": len(gauges),
+        "rail_insertion_positions": len(stations) * 4,
+        "brace_insertion_positions": len(brace_steps) * 2,
         "negative_control_overlap_mm3": {
             name: round(volume, 6) for name, volume in negative.items()
         },
@@ -373,9 +351,19 @@ def verify(core, collars, gauges):
 
 def save_model(output, core, collars, gauges):
     doc = App.newDocument("LowRiderInterlocking4040")
+    doc.openTransaction("Build interlocking table study")
     doc.Label = "LowRider 4 interlocking table and 4040 fit study"
     groups = (
-        ("Core", "MDF core - finger corners and screw preparations", core),
+        (
+            "Core",
+            "MDF rails and rebated webs",
+            {k: v for k, v in core.items() if not k.endswith("Brace")},
+        ),
+        (
+            "Braces",
+            "Plywood perimeter braces",
+            {k: v for k, v in core.items() if k.endswith("Brace")},
+        ),
         (
             "Collars",
             "72 mm collars - fit study",
@@ -398,39 +386,52 @@ def save_model(output, core, collars, gauges):
             if App.GuiUp and group_name == "Gauges":
                 obj.ViewObject.Visibility = False
     doc.recompute()
+    doc.commitTransaction()
     doc.saveAs(str(output))
     App.closeDocument(doc.Name)
-    opened = App.openDocument(str(output))
+
+
+def verify_saved(path):
+    opened = App.openDocument(str(path))
     opened.recompute()
-    saved_core = {name: opened.getObject(name).Shape for name in core}
-    saved_collars = {key: opened.getObject(f"Collar{key}").Shape for key in collars}
-    saved_gauges = {key: opened.getObject(f"Gauge{key}").Shape for key in gauges}
-    results = verify(saved_core, saved_collars, saved_gauges)
-    App.closeDocument(opened.Name)
-    return results
+    try:
+        core = {
+            obj.Name: obj.Shape
+            for group in (opened.Core, opened.Braces)
+            for obj in group.Group
+        }
+        collars = {
+            obj.Name.removeprefix("Collar"): obj.Shape for obj in opened.Collars.Group
+        }
+        gauges = {
+            obj.Name.removeprefix("Gauge"): obj.Shape for obj in opened.Gauges.Group
+        }
+        require(
+            len(collars) == 4 and collars.keys() == gauges.keys(),
+            "Expected four collar and gauge pairs.",
+        )
+        return verify(core, collars, gauges)
+    finally:
+        App.closeDocument(opened.Name)
 
 
 def main():
-    repository = Path(__file__).resolve().parents[3]
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--archive",
-        type=Path,
-        default=repository
-        / ".local/evidence/table/historical/LowRider_V4_R04_Individual_Cut_Files.zip",
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--output", type=Path, help="Build and check a new study.")
+    mode.add_argument(
+        "--verify", type=Path, help="Check a saved study without modifying it."
     )
-    parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    require(
-        hashlib.sha256(args.archive.read_bytes()).hexdigest() == R04_SHA,
-        "R04 source differs.",
-    )
+    if args.verify:
+        print(json.dumps(verify_saved(args.verify), indent=2))
+        return
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(args.archive) as archive:
-        core = make_core(archive)
+    core = make_core()
     collars, gauges = make_support_fit()
     before = verify(core, collars, gauges)
-    after = save_model(args.output, core, collars, gauges)
+    save_model(args.output, core, collars, gauges)
+    after = verify_saved(args.output)
     require(before == after, "Reopened model verification differs from the original.")
     print(json.dumps(after, indent=2))
 

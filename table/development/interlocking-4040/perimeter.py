@@ -1,14 +1,25 @@
-"""FreeCAD faces for the interlocking table rails.
+"""FreeCAD faces for rails, grid webs and horizontal perimeter braces.
 
-The XY plane of each face represents the along-rail and vertical axes.
+For a vertical part, the XY plane represents the along-rail and vertical axes.
 Its origin is the outer corner datum, even where a finger recess removes
 material from the corresponding end of the face.
 """
+
+from itertools import product
+from math import cos, pi, tan
 
 import FreeCAD as App
 import Part
 
 WEB_TAB_HEIGHT = 40.0
+TAB_RECESS = 0.5
+PLY = 8.0
+LOWER_WIDTH = 48.0
+UPPER_WIDTH = 24.0
+GUSSET_REACH = 150.0
+LEG_PASSAGE = 41.2
+FINGER_WIDTH = 26.0
+CORNER_STATION = 100.0
 
 
 def _vector(u, z):
@@ -132,4 +143,119 @@ def rail_face(
                 "A mortise or screw centre overlaps another opening or the rail edge."
             )
         face = face.cut(opening)
+    # One half of each relieved opening makes an open edge socket.
+    for station, z in product(finger_stations(length), (0, height)):
+        socket = _mortise(station, z, FINGER_WIDTH + clearance, 2 * PLY, relief)
+        face = face.cut(socket)
+    return _single_face(face)
+
+
+def finger_stations(length):
+    """One finger in each gusset plus Maryport's equally spaced array."""
+    count = int(length // 300)
+    return (
+        CORNER_STATION,
+        *(length * i / (count + 1) for i in range(1, count + 1)),
+        length - CORNER_STATION,
+    )
+
+
+def web_face(span, height, stock, clearance, relief, crossings, slots_up):
+    """Reconstruct the R04 tongues and laps, then rebate both ends for plywood."""
+    face = _rectangle(TAB_RECESS, span - TAB_RECESS, 0, height)
+    low = (height - WEB_TAB_HEIGHT) / 2
+    high = height - low
+    for start, stop, root in (
+        (TAB_RECESS, stock, stock - relief),
+        (span - stock, span - TAB_RECESS, span - stock + relief),
+    ):
+        face = face.cut(_rectangle(start, stop, 0, low))
+        face = face.cut(_rectangle(start, stop, high, height))
+        for z in (low, high):
+            face = face.cut(_disk(root, z, relief))
+    for station in crossings:
+        slot = _mortise(
+            station,
+            height if slots_up else 0,
+            stock + clearance,
+            height + clearance,
+            relief,
+        )
+        face = face.cut(slot)
+
+    gap = clearance / 2
+    for band, z, edge in (
+        (LOWER_WIDTH, PLY + gap, 0),
+        (UPPER_WIDTH, height - PLY - gap, height),
+    ):
+        reach = stock + band + gap
+        for end, shoulder in ((0, reach), (span, span - reach)):
+            face = face.cut(_rectangle(end, shoulder, edge, z))
+            face = face.cut(_disk(shoulder, z, relief))
+    return _single_face(face)
+
+
+def _rounded_octagon(points, radius):
+    """Round the eight 135 degree corners of the central opening."""
+    vertices = [_vector(*p) for p in points]
+    arcs = []
+    tangent = radius * tan(pi / 8)
+    for i, vertex in enumerate(vertices):
+        incoming = (vertices[i - 1] - vertex).normalize()
+        outgoing = (vertices[(i + 1) % 8] - vertex).normalize()
+        bisector = (incoming + outgoing).normalize()
+        start = vertex + incoming * tangent
+        mid = vertex + bisector * (radius / cos(pi / 8) - radius)
+        end = vertex + outgoing * tangent
+        arcs.append((start, mid, end))
+    edges = []
+    for i, arc in enumerate(arcs):
+        edges.append(Part.makeLine(arcs[i - 1][2], arc[0]))
+        edges.append(Part.Arc(*arc).toShape())
+    return Part.Face(Part.Wire(edges))
+
+
+def brace_face(width, length, stock, relief, *, upper):
+    """Single plywood ring with integral gussets, through fingers and root relief."""
+    band = UPPER_WIDTH if upper else LOWER_WIDTH
+    inset = stock + band
+    bevel = stock + GUSSET_REACH - band
+    inner = [
+        (inset, bevel),
+        (bevel, inset),
+        (width - bevel, inset),
+        (width - inset, bevel),
+        (width - inset, length - bevel),
+        (width - bevel, length - inset),
+        (bevel, length - inset),
+        (inset, length - bevel),
+    ]
+    aperture = _rounded_octagon(inner, relief)
+    face = _rectangle(0, width, 0, length).cut(aperture)
+
+    def gaps(span):
+        half = FINGER_WIDTH / 2
+        boundaries = [0]
+        for centre in finger_stations(span):
+            boundaries.extend((centre - half, centre + half))
+        boundaries.append(span)
+        return zip(boundaries[::2], boundaries[1::2], strict=True)
+
+    roots = []
+    for x, edge in ((stock, 0), (width - stock, width)):
+        for start, end in gaps(length):
+            face = face.cut(_rectangle(edge, x, start, end))
+            roots.extend(_disk(x, y, relief) for y in (start, end) if 0 < y < length)
+    for y, edge in ((stock, 0), (length - stock, length)):
+        for start, end in gaps(width):
+            face = face.cut(_rectangle(start, end, edge, y))
+            roots.extend(_disk(x, y, relief) for x in (start, end) if 0 < x < width)
+    face = face.cut(roots)
+    if not upper:
+        for x, dx in ((stock, 1), (width - stock, -1)):
+            for y, dy in ((stock, 1), (length - stock, -1)):
+                px, py = x + dx * LEG_PASSAGE, y + dy * LEG_PASSAGE
+                face = face.cut(_rectangle(x, px, y, py))
+                face = face.cut(_disk(px, py, relief))
+
     return _single_face(face)

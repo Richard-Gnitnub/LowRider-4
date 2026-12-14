@@ -1,0 +1,7 @@
+part,material,quantity,length_mm,width_mm,thickness_mm,objects
+Long side rail,MDF,2,1863,90,18,SideLeft SideRight
+Short end rail,MDF,2,1040,90,18,EndNear EndFar
+Y web,MDF,2,1862,90,18,YWeb1 YWeb2
+X web,MDF,6,1039,90,18,XWeb1 XWeb2 XWeb3 XWeb4 XWeb5 XWeb6
+Upper perimeter brace,Trial plywood,1,1863,1040,8,UpperBrace
+Lower perimeter brace,Trial plywood,1,1863,1040,8,LowerBrace
