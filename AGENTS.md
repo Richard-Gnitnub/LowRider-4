@@ -11,6 +11,7 @@
 | Work | Read first |
 | --- | --- |
 | Context, handoff, IDE, task automation and technical writing | [Workflow](.agents/skills/lr4-workflow/SKILL.md) |
+| Branches, worktrees, commits, pull requests and synchronisation | [Git Scope](.agents/skills/git-scope/SKILL.md) |
 | Machine inventory, FluidNC, maintenance and drift | [Machine configuration](.agents/skills/lr4-machine-configuration/SKILL.md) |
 | Mechanical, table, FreeCAD, geometry and printing | [Mechanical design](.agents/skills/lr4-mechanical-design/SKILL.md) |
 | Tooling, CAM, G-code, fixtures and simulation | [CAM](.agents/skills/lr4-cam/SKILL.md) |
