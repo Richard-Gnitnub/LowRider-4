@@ -2,6 +2,8 @@
 
 The table has its own source history and qualification. The recovered V1 and R04 labels belong to table files and cut drawings. Their relationship to the machine's R01 inventory requires current inspection.
 
+Development covers a separate [interlocking perimeter and 4040 leg study](development/interlocking-4040/README.md).
+
 ## Recovered source set
 
 | Asset | Evidence inspected | SHA-256 |
